@@ -65,14 +65,6 @@ cp "$HOME/.local/share/Steam/steamapps/common/Proton - Experimental/files/lib/wi
 **4.** Download and place the official FiveM client in `/home/YOURNAME/Games/FiveM/client/`
 [FiveM client download](https://fivem.net/) 
 
-FiveM normally finds your GTA V install by itself. If it does not, tell it
-where the game is
-```
-Z:\home\YOURNAME\.local\share\Steam\steamapps\common\Grand Theft Auto V\GTA5.exe
-```
-
-Replace `YOURNAME` with your actual Linux username
-
 **5.**  run FiveM with:
 ```
     cd $HOME/Games/FiveM/build
@@ -82,3 +74,11 @@ Replace `YOURNAME` with your actual Linux username
     CitizenFX_NoTenUI=1 \
     ./wine $HOME/Games/FiveM/client/FiveM.exe
 ```
+
+FiveM normally finds your GTA V install by itself. If it does not, tell it
+where the game is
+```
+Z:\home\YOURNAME\.local\share\Steam\steamapps\common\Grand Theft Auto V\GTA5.exe
+```
+
+Replace `YOURNAME` with your actual Linux username
