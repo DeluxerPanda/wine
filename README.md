@@ -68,7 +68,7 @@ cp "$HOME/.local/share/Steam/steamapps/common/Proton - Experimental/files/lib/wi
 FiveM normally finds your GTA V install by itself. If it does not, tell it
 where the game is
 ```
-IVPath=Z:\home\YOURNAME\.local\share\Steam\steamapps\common\Grand Theft Auto V\GTA5.exe
+Z:\home\YOURNAME\.local\share\Steam\steamapps\common\Grand Theft Auto V\GTA5.exe
 ```
 
 Replace `YOURNAME` with your actual Linux username
