@@ -254,25 +254,50 @@ BOOLEAN CDECL RtlDeleteFunctionTable( RUNTIME_FUNCTION *table )
 }
 
 
+struct function_table_data
+{
+    ULONG_PTR table;
+    ULONG_PTR image_base;
+    ULONG     image_size;
+    ULONG     size;
+};
+
+/* internal helper, matches the layout FiveM expects from RtlpxLookupFunctionTable */
+static DECLSPEC_NOINLINE RUNTIME_FUNCTION *RtlpxLookupFunctionTable( ULONG_PTR pc,
+                                                                     struct function_table_data *data )
+{
+    LDR_DATA_TABLE_ENTRY *module;
+
+    memset( data, 0, sizeof(*data) );
+    if (LdrFindEntryForAddress( (void *)pc, &module )) return NULL;
+    data->image_base = (ULONG_PTR)module->DllBase;
+    data->image_size = module->SizeOfImage;
+    #ifdef __arm64ec__
+    if (RtlIsEcCode( pc ))
+    {
+        IMAGE_ARM64EC_METADATA *metadata = arm64ec_get_module_metadata( module->DllBase );
+        if (!metadata) return NULL;
+        data->size = metadata->ExtraRFETableSize;
+        data->table = data->image_base + metadata->ExtraRFETable;
+        return (RUNTIME_FUNCTION *)data->table;
+    }
+    #endif
+    data->table = (ULONG_PTR)RtlImageDirectoryEntryToData( module->DllBase, TRUE,
+                                                           IMAGE_DIRECTORY_ENTRY_EXCEPTION, &data->size );
+    return (RUNTIME_FUNCTION *)data->table;
+}
+
 /**********************************************************************
  *              RtlLookupFunctionTable   (NTDLL.@)
  */
 PRUNTIME_FUNCTION WINAPI RtlLookupFunctionTable( ULONG_PTR pc, ULONG_PTR *base, ULONG *len )
 {
-    LDR_DATA_TABLE_ENTRY *module;
+    struct function_table_data data;
+    PRUNTIME_FUNCTION ret = RtlpxLookupFunctionTable( pc, &data );
 
-    if (LdrFindEntryForAddress( (void *)pc, &module )) return NULL;
-    *base = (ULONG_PTR)module->DllBase;
-#ifdef __arm64ec__
-    if (RtlIsEcCode( pc ))
-    {
-        IMAGE_ARM64EC_METADATA *metadata = arm64ec_get_module_metadata( module->DllBase );
-        if (!metadata) return NULL;
-        *len = metadata->ExtraRFETableSize;
-        return (RUNTIME_FUNCTION *)(*base + metadata->ExtraRFETable);
-    }
-#endif
-    return RtlImageDirectoryEntryToData( module->DllBase, TRUE, IMAGE_DIRECTORY_ENTRY_EXCEPTION, len );
+    *base = data.image_base;
+    *len = data.size;
+    return ret;
 }
 
 
